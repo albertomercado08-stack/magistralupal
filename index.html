@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Impugnación Tributaria - M.Sc. Alberto Mercado Carrasco</title>
+    <!-- Fuentes Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
+    <!-- Iconos FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* --- ESTILOS GENERALES --- */
+        :root {
+            --primary: #0f172a;      /* Azul Oscuro */
+            --secondary: #d4af37;    /* Dorado */
+            --accent: #3b82f6;       /* Azul UI */
+            --card-color: #0d9488;   /* Teal (Fichas) */
+            --bg-body: #e2e8f0;
+            --text-main: #334155;
+            --white: #ffffff;
+            --success: #10b981;
+            --error: #ef4444;
+            --selected: #facc15;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            font-family: 'Open Sans', sans-serif;
+            background-color: var(--bg-body);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            overscroll-behavior: none;
+        }
+
+        h1, h2, h3, h4 { font-family: 'Montserrat', sans-serif; color: var(--primary); }
+
+        /* --- CONTENEDOR PRINCIPAL --- */
+        #app-container {
+            width: 100%; height: 100%; max-width: 1280px; max-height: 720px;
+            position: relative; background: var(--white);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.2); border-radius: 20px;
+            overflow: hidden; display: flex; flex-direction: column;
+        }
+
+        @media (max-width: 1300px) { #app-container { width: 95%; height: 90%; } }
+
+        /* --- SLIDES --- */
+        .slide {
+            display: none;
+            flex: 1;
+            padding: 40px 60px;
+            overflow-y: auto;
+            flex-direction: column;
+            animation: fadeIn 0.5s ease;
+            padding-bottom: 100px;
+        }
+
+        .slide.active { display: flex; }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .slide::after {
+            content: ''; position: absolute; top: -100px; right: -100px; width: 300px; height: 300px;
+            background: radial-gradient(circle, var(--secondary) 0%, transparent 70%);
+            opacity: 0.1; border-radius: 50%; pointer-events: none; z-index: 0;
+        }
+
+        /* --- HEADER --- */
+        .header {
+            border-bottom: 3px solid var(--secondary); padding-bottom: 10px; margin-bottom: 20px;
+            display: flex; justify-content: space-between; align-items: flex-end; z-index: 1; position: relative;
+        }
+        .header h2 { font-size: 2rem; font-weight: 700; text-transform: uppercase; margin: 0; }
+
+        /* --- LAYOUTS --- */
+        .cols-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; height: 100%; }
+        @media (max-width: 768px) { .cols-2 { grid-template-columns: 1fr; gap: 20px; } .slide { padding: 20px; padding-bottom: 120px; } .header h2 { font-size: 1.5rem; } }
+
+        /* --- LISTA INTERACTIVA (Slide 2) --- */
+        .interactive-list li {
+            padding: 15px; margin-bottom: 10px; background: #f8fafc; border-left: 4px solid var(--secondary);
+            border-radius: 0 10px 10px 0; transition: 0.3s; cursor: default;
+        }
+        .interactive-list li:hover { background: var(--primary); color: white; transform: translateX(10px); }
+
+        /* --- FICHAS (Slide 5) --- */
+        .cards-wrapper { display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; margin-top: 20px; }
+        .flip-card { width: 250px; height: 320px; perspective: 1000px; cursor: pointer; }
+        .flip-inner {
+            position: relative; width: 100%; height: 100%; text-align: center; transition: transform 0.6s;
+            transform-style: preserve-3d; box-shadow: 0 4px 10px rgba(0,0,0,0.1); border-radius: 15px;
+        }
+        .flip-card.flipped .flip-inner { transform: rotateY(180deg); }
+        .flip-front, .flip-back {
+            position: absolute; width: 100%; height: 100%; backface-visibility: hidden;
+            display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 20px; border-radius: 15px;
+        }
+        .flip-front { background: linear-gradient(135deg, var(--card-color), #0f766e); color: white; }
+        .flip-back { background: white; color: var(--text-main); transform: rotateY(180deg); border: 2px solid var(--card-color); }
+        .hint { margin-top: auto; font-size: 0.8rem; opacity: 0.8; text-transform: uppercase; border-top: 1px solid rgba(255,255,255,0.3); width: 100%; padding-top: 5px; }
+
+        /* --- ECOSISTEMA (Slide 7) --- */
+        .eco-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; align-content: start; }
+        @media (max-width: 900px) { .eco-grid { grid-template-columns: repeat(2, 1fr); } }
+        .eco-item {
+            background: white; border: 2px solid var(--secondary); border-radius: 10px; padding: 15px;
+            position: relative; transition: 0.3s;
+        }
+        .eco-item:hover { transform: scale(1.05); background: #fffbeb; z-index: 5; }
+        .eco-num { 
+            position: absolute; top: -10px; left: -10px; width: 25px; height: 25px; 
+            background: var(--primary); color: white; border-radius: 50%; display: flex; 
+            align-items: center; justify-content: center; font-weight: bold; font-size: 0.8rem;
+        }
+        .eco-item h4 { margin-bottom: 5px; font-size: 0.9rem; border-bottom: 1px solid #eee; }
+        .eco-item p, .eco-item ul { font-size: 0.8rem; line-height: 1.3; margin: 0; padding-left: 15px; }
+        .eco-full { grid-column: 1 / -1; text-align: center; background: #f0f9ff; border-color: var(--primary); }
+
+        /* --- JUEGO DRAG & DROP (Slide 8 - ACTUALIZADO) --- */
+        .game-area { display: flex; flex-direction: column; gap: 20px; height: 100%; position: relative; z-index: 10; }
+        
+        .tokens-container {
+            display: flex; justify-content: center; gap: 15px; flex-wrap: wrap; 
+            padding: 20px; background: #f1f5f9; border-radius: 15px; min-height: 100px;
+        }
+
+        .token {
+            padding: 12px 15px; 
+            background: white; 
+            border: 2px solid var(--primary); 
+            border-radius: 50px;
+            cursor: grab; 
+            font-size: 0.85rem; 
+            font-weight: bold; 
+            user-select: none;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            touch-action: none; 
+            position: relative;
+            z-index: 20;
+            transition: transform 0.1s, box-shadow 0.1s;
+            display: flex; align-items: center; gap: 8px;
+        }
+
+        .token i { color: var(--secondary); }
+        .token:active { cursor: grabbing; transform: scale(1.05); box-shadow: 0 8px 15px rgba(0,0,0,0.2); }
+        .token.correct { background: var(--success); color: white; border-color: var(--success); cursor: default; }
+        .token.correct i { color: white; }
+        .token.wrong { background: var(--error); color: white; animation: shake 0.4s; }
+
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+
+        .drop-zones { display: flex; justify-content: space-between; gap: 15px; flex-grow: 1; }
+        
+        .zone {
+            flex: 1; border: 2px dashed #cbd5e1; border-radius: 15px; 
+            display: flex; flex-direction: column; align-items: center; padding: 15px; 
+            transition: background 0.3s; background: rgba(255,255,255,0.5);
+            position: relative;
+        }
+        
+        .zone.drag-over { background: #e0f2fe; border-color: var(--accent); transform: scale(1.02); }
+        .zone h4 { margin: 5px 0 0 0; color: var(--primary); pointer-events: none; font-size: 1rem; }
+        .zone small { color: #64748b; font-size: 0.75rem; pointer-events: none; }
+        .zone-icon { font-size: 1.5rem; color: var(--primary); opacity: 0.5; pointer-events: none; }
+        
+        .zone-content { 
+            width: 100%; flex: 1; display: flex; flex-direction: column; gap: 5px; 
+            align-items: center; justify-content: flex-start; padding-top: 10px;
+        }
+
+        /* --- CONTROLES (NAVEGACIÓN) --- */
+        .controls-layer {
+            position: absolute; bottom: 20px; left: 0; width: 100%;
+            display: flex; justify-content: center; gap: 30px;
+            z-index: 10000; pointer-events: none;
+        }
+        .nav-btn {
+            pointer-events: auto; width: 60px; height: 60px; border-radius: 50%;
+            background: var(--primary); color: var(--secondary); border: none;
+            font-size: 1.5rem; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            transition: transform 0.2s; display: flex; align-items: center; justify-content: center;
+        }
+        .nav-btn:hover { transform: scale(1.1); background: var(--secondary); color: var(--primary); }
+        .nav-btn:active { transform: scale(0.95); }
+        .nav-btn:disabled { background: #ccc; cursor: not-allowed; opacity: 0.5; transform: none; }
+
+        .slide-counter { position: absolute; bottom: 30px; right: 30px; font-weight: bold; color: var(--text-main); pointer-events: none; z-index: 5; }
+        .progress-bar { position: absolute; bottom: 0; left: 0; height: 5px; background: var(--secondary); transition: width 0.3s; z-index: 5; }
+
+    </style>
+</head>
+<body>
+
+<div id="app-container">
+
+    <!-- SLIDE 1: CARÁTULA -->
+    <div class="slide active">
+        <div style="text-align: center; display: flex; flex-direction: column; justify-content: center; height: 100%; align-items: center;">
+            <div style="width: 100px; height: 100px; background: var(--secondary); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-bottom: 20px;">
+                <i class="fas fa-scale-balanced fa-4x" style="color: var(--primary);"></i>
+            </div>
+            <h1 style="font-size: 3rem; line-height: 1.1; margin-bottom: 10px;">IMPUGNACIÓN<br><span style="color:var(--secondary)">TRIBUTARIA</span></h1>
+            <h3 style="font-weight: 400; color: #666;">Recurso de Alzada y Recurso Jerárquico</h3>
+            <div style="margin-top: 40px; border-top: 2px solid var(--secondary); padding-top: 20px; width: 60%;">
+                <h3 style="font-weight: 700;">M.Sc. Alberto Mercado Carrasco</h3>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 2: SECUENCIA -->
+    <div class="slide">
+        <div class="header"><h2>SECUENCIA DE CLASE</h2><i class="fas fa-list-ol fa-2x" style="color:var(--secondary)"></i></div>
+        <div style="display: flex; justify-content: center; align-items: center; height: 100%;">
+            <ul class="interactive-list" style="width: 100%; max-width: 800px; list-style: none;">
+                <li><i class="fas fa-check" style="color:var(--success); margin-right:10px;"></i> Rol del Estado y actuación de la Administración Tributaria.</li>
+                <li><i class="fas fa-check" style="color:var(--success); margin-right:10px;"></i> Acto administrativo tributario y notificación válida.</li>
+                <li><i class="fas fa-check" style="color:var(--success); margin-right:10px;"></i> Concepto y finalidad de la impugnación tributaria.</li>
+                <li><i class="fas fa-check" style="color:var(--success); margin-right:10px;"></i> Recurso de Alzada - Recurso Jerárquico.</li>
+                <li><i class="fas fa-check" style="color:var(--success); margin-right:10px;"></i> Análisis de efectos jurídicos de las resoluciones.</li>
+                <li><i class="fas fa-check" style="color:var(--success); margin-right:10px;"></i> Cierre con actividad aplicada.</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- SLIDE 3: COMPETENCIA -->
+    <div class="slide">
+        <div class="header"><h2>COMPETENCIA A DESARROLLAR</h2><i class="fas fa-bullseye fa-2x" style="color:var(--secondary)"></i></div>
+        <div style="display: flex; align-items: center; justify-content: center; height: 100%;">
+            <div style="text-align: center; padding: 40px; border: 2px solid var(--primary); border-radius: 20px; background: #f8fafc;">
+                <i class="fas fa-user-graduate fa-3x" style="color:var(--secondary); margin-bottom: 20px;"></i>
+                <p style="font-size: 1.5rem; line-height: 1.6;">
+                    El estudiante <strong style="color:var(--primary)">identifica, analiza y aplica correctamente</strong> los medios de impugnación tributaria previstos en el Código Tributario Boliviano.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 4: ROL Y AT -->
+    <div class="slide">
+        <div class="header"><h2>ROL DEL ESTADO Y A.T.</h2><i class="fas fa-landmark fa-2x" style="color:var(--secondary)"></i></div>
+        <div class="cols-2">
+            <div>
+                <h3 style="border-bottom: 1px solid #ccc; margin-bottom: 10px;">El Estado</h3>
+                <p>Ejerce la potestad tributaria para crear, administrar y recaudar tributos.</p>
+                <br>
+                <h3 style="border-bottom: 1px solid #ccc; margin-bottom: 10px;">Administración Tributaria</h3>
+                <p>Funciones: Determinación, Fiscalización, Recaudación, Ejecución.</p>
+                
+                <div style="background: var(--primary); color: white; padding: 15px; border-radius: 10px; margin-top: 20px; text-align: center;">
+                    <small style="color: var(--secondary); font-weight: bold;">LAS AT SON:</small>
+                    <h2 style="color: white; margin: 5px 0;">AN - SIN - GAM</h2>
+                </div>
+            </div>
+            <div style="background: white; padding: 20px; border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.05); border: 1px solid var(--secondary);">
+                <h4 style="text-align: center; color: var(--secondary);">Sustento Normativo (CTB)</h4>
+                <ul style="padding-left: 20px; margin-top: 10px;">
+                    <li style="margin-bottom: 5px;"><strong>Art. 1:</strong> Objeto del Código.</li>
+                    <li style="margin-bottom: 5px;"><strong>Art. 66:</strong> Facultades A.T.</li>
+                    <li><strong>Art. 70:</strong> Deberes A.T.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 5: FICHAS -->
+    <div class="slide">
+        <div class="header"><h2>ACTO Y NOTIFICACIÓN</h2><i class="fas fa-envelope-open-text fa-2x" style="color:var(--secondary)"></i></div>
+        <p style="text-align: center;">(Toca las tarjetas)</p>
+        <div class="cards-wrapper">
+            <!-- Card 1 -->
+            <div class="flip-card" onclick="this.classList.toggle('flipped')">
+                <div class="flip-inner">
+                    <div class="flip-front">
+                        <i class="fas fa-file-contract fa-3x" style="margin-bottom: 15px;"></i>
+                        <h3>Acto Admin.</h3>
+                        <div class="hint">Ver Definición</div>
+                    </div>
+                    <div class="flip-back">
+                        <h4>Definición</h4>
+                        <p style="font-size: 0.9rem;">Decisión de la AT con efectos jurídicos sobre el sujeto pasivo.</p>
+                        <div class="hint" style="color:var(--primary); border-top-color:#ccc;">Ver Concepto</div>
+                    </div>
+                </div>
+            </div>
+            <!-- Card 2 -->
+            <div class="flip-card" onclick="this.classList.toggle('flipped')">
+                <div class="flip-inner">
+                    <div class="flip-front">
+                        <i class="fas fa-stamp fa-3x" style="margin-bottom: 15px;"></i>
+                        <h3>Actos Definitivos</h3>
+                        <div class="hint">Ver Definición</div>
+                    </div>
+                    <div class="flip-back">
+                        <h4>Impugnables</h4>
+                        <p style="font-size: 0.9rem;">Solo los actos definitivos son impugnables. (Ley 2341)</p>
+                        <div class="hint" style="color:var(--primary); border-top-color:#ccc;">Ver Concepto</div>
+                    </div>
+                </div>
+            </div>
+            <!-- Card 3 -->
+            <div class="flip-card" onclick="this.classList.toggle('flipped')">
+                <div class="flip-inner">
+                    <div class="flip-front">
+                        <i class="fas fa-bell fa-3x" style="margin-bottom: 15px;"></i>
+                        <h3>Notificación</h3>
+                        <div class="hint">Ver Definición</div>
+                    </div>
+                    <div class="flip-back">
+                        <h4>Validez</h4>
+                        <p style="font-size: 0.9rem;">Condición de eficacia y plazos. En domicilio legal.</p>
+                        <div class="hint" style="color:var(--primary); border-top-color:#ccc;">Ver Concepto</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 6: IMPUGNACIÓN -->
+    <div class="slide">
+        <div class="header"><h2>IMPUGNACIÓN TRIBUTARIA</h2><i class="fas fa-gavel fa-2x" style="color:var(--secondary)"></i></div>
+        <div class="cols-2">
+            <div style="background: var(--primary); color: white; padding: 30px; border-radius: 15px;">
+                <h3 style="color:var(--secondary)">Concepto</h3>
+                <p>Derecho del sujeto pasivo a cuestionar actos administrativos tributarios.</p>
+                <hr style="opacity: 0.3; margin: 15px 0;">
+                <p>Se ejerce en <strong>Sede Administrativa</strong> (Antes de la vía judicial).</p>
+            </div>
+            <div>
+                <h3>Finalidad:</h3>
+                <ul style="padding-left: 20px; margin-top: 10px;">
+                    <li>Controlar la legalidad.</li>
+                    <li>Corregir vicios de procedimiento.</li>
+                    <li>Revisar aplicación de la norma.</li>
+                    <li>Garantizar derecho a la defensa.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 7: FLUJO ECOSISTEMA -->
+    <div class="slide">
+        <div class="header"><h2>RECURSO DE ALZADA - FLUJO</h2><i class="fas fa-project-diagram fa-2x" style="color:var(--secondary)"></i></div>
+        <div class="eco-grid">
+            <div class="eco-item">
+                <div class="eco-num">1</div>
+                <h4>Procedencia</h4>
+                <p>Contra actos definitivos. <strong style="color:var(--error)">Plazo: 20 días.</strong> (Art 143)</p>
+            </div>
+            <div class="eco-item">
+                <div class="eco-num">2</div>
+                <h4>No Procede</h4>
+                <p>Medidas internas, preparatorias, títulos ejecutivos. (Art 195)</p>
+            </div>
+            <div class="eco-item">
+                <div class="eco-num">3</div>
+                <h4>Incompetencia</h4>
+                <p>Constitucional, Civil/Penal, Normas Generales.</p>
+            </div>
+            <div class="eco-item">
+                <div class="eco-num">4</div>
+                <h4>Admisión</h4>
+                <p>Observado (5 días subsanar) o Admitido (Traslado).</p>
+            </div>
+            <div class="eco-item">
+                <div class="eco-num">5</div>
+                <h4>Respuesta AT</h4>
+                <p>15 días + antecedentes. (Resp. MAE).</p>
+            </div>
+            <div class="eco-item eco-full" style="background-color: #e0f2fe; border-color: var(--primary);">
+                <div class="eco-num" style="background: var(--secondary);">6</div>
+                <h4 style="color:var(--primary)">PERIODO DE PRUEBA (Art 218)</h4>
+                <p style="font-size: 1rem;"><strong>20 días comunes.</strong> Todo tipo de pruebas. Sin incidentes.</p>
+            </div>
+            <div class="eco-item">
+                <div class="eco-num">7</div>
+                <h4>Resolución</h4>
+                <p>40 días. Revocatoria, Confirmatoria, Anulatoria.</p>
+            </div>
+            <div class="eco-item">
+                <div class="eco-num">8</div>
+                <h4>Rectificación</h4>
+                <p>5 días (Forma). Habilita Jerárquico.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 8: ACTIVIDAD (CASOS PRÁCTICOS) -->
+    <div class="slide">
+        <div class="header"><h2>JUEGO: ¿ALZADA, JERÁRQUICO O NINGUNO?</h2><i class="fas fa-gamepad fa-2x" style="color:var(--secondary)"></i></div>
+        
+        <p style="text-align: center; margin-bottom: 15px; font-size: 0.95rem; color: var(--text-main);">
+            <i class="fas fa-hand-pointer"></i> <strong>Instrucción:</strong> Arrastra el caso simulado a la casilla correcta.
+        </p>
+        
+        <div class="game-area">
+            <div class="tokens-container" id="tokensZone">
+                <!-- CASOS SIMULADOS -->
+                <div class="token" draggable="true" data-target="alzada" data-feedback="¡Correcto! Es un Acto Definitivo (Art. 143).">
+                    <i class="fas fa-file-invoice-dollar"></i> Res. Determinativa
+                </div>
+                <div class="token" draggable="true" data-target="ninguno" data-feedback="¡Bien! Es un acto preparatorio (Art. 195).">
+                    <i class="fas fa-search"></i> Orden de Fiscalización
+                </div>
+                <div class="token" draggable="true" data-target="jerarquico" data-feedback="¡Exacto! Contra Res. de Alzada (Art. 195).">
+                    <i class="fas fa-gavel"></i> Fallo de Alzada
+                </div>
+                <div class="token" draggable="true" data-target="ninguno" data-feedback="¡Correcto! Es Título Ejecutivo (Art. 195).">
+                    <i class="fas fa-file-contract"></i> Pliego de Cargo
+                </div>
+            </div>
+
+            <div class="drop-zones">
+                <div class="zone" data-type="alzada">
+                    <div class="zone-icon"><i class="fas fa-level-up-alt"></i></div>
+                    <h4>Alzada</h4>
+                    <small>Ante ARIT</small>
+                    <div class="zone-content"></div>
+                </div>
+                <div class="zone" data-type="jerarquico">
+                    <div class="zone-icon"><i class="fas fa-layer-group"></i></div>
+                    <h4>Jerárquico</h4>
+                    <small>Ante AGIT</small>
+                    <div class="zone-content"></div>
+                </div>
+                <div class="zone" data-type="ninguno">
+                    <div class="zone-icon"><i class="fas fa-ban"></i></div>
+                    <h4>Improcedente</h4>
+                    <small>Art. 195 CTB</small>
+                    <div class="zone-content"></div>
+                </div>
+            </div>
+            <div id="feedback" style="height: 40px; text-align: center; font-weight: bold; color: var(--text-main); display: flex; align-items: center; justify-content: center;"></div>
+        </div>
+    </div>
+
+</div>
+
+<!-- CONTROLES -->
+<div class="controls-layer">
+    <button class="nav-btn" id="prevBtn" onclick="changeSlide(-1)"><i class="fas fa-chevron-left"></i></button>
+    <button class="nav-btn" id="nextBtn" onclick="changeSlide(1)"><i class="fas fa-chevron-right"></i></button>
+</div>
+
+<div class="slide-counter" id="counter">1 / 8</div>
+<div class="progress-bar" id="progress" style="width: 12.5%;"></div>
+
+<script>
+    // --- LÓGICA DE NAVEGACIÓN ---
+    let currentSlide = 0;
+    const slides = document.querySelectorAll('.slide');
+    const counter = document.getElementById('counter');
+    const progressBar = document.getElementById('progress');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+
+    function updateUI() {
+        slides.forEach((slide, index) => {
+            slide.classList.remove('active');
+            if (index === currentSlide) slide.classList.add('active');
+        });
+        
+        counter.textContent = (currentSlide + 1) + ' / ' + slides.length;
+        progressBar.style.width = ((currentSlide + 1) / slides.length * 100) + '%';
+        
+        prevBtn.disabled = currentSlide === 0;
+        nextBtn.disabled = currentSlide === slides.length - 1;
+    }
+
+    function changeSlide(dir) {
+        if (dir === 1 && currentSlide < slides.length - 1) currentSlide++;
+        else if (dir === -1 && currentSlide > 0) currentSlide--;
+        updateUI();
+    }
+
+    document.addEventListener('keydown', (e) => {
+        if(e.key === 'ArrowRight') changeSlide(1);
+        if(e.key === 'ArrowLeft') changeSlide(-1);
+    });
+
+    updateUI(); // Iniciar
+
+    // --- LÓGICA DRAG & DROP (Touch + Mouse Híbrido) ---
+    const tokens = document.querySelectorAll('.token');
+    const zones = document.querySelectorAll('.zone');
+    const feedback = document.getElementById('feedback');
+    let draggedItem = null;
+    let touchOffset = { x: 0, y: 0 };
+
+    // --- Mouse Events (Desktop) ---
+    tokens.forEach(token => {
+        token.addEventListener('dragstart', (e) => {
+            draggedItem = token;
+            setTimeout(() => token.style.opacity = '0.5', 0);
+        });
+
+        token.addEventListener('dragend', () => {
+            draggedItem = null;
+            token.style.opacity = '1';
+        });
+    });
+
+    zones.forEach(zone => {
+        zone.addEventListener('dragover', (e) => {
+            e.preventDefault(); // Permitir drop
+            zone.classList.add('drag-over');
+        });
+
+        zone.addEventListener('dragleave', () => {
+            zone.classList.remove('drag-over');
+        });
+
+        zone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            zone.classList.remove('drag-over');
+            if (draggedItem) validateDrop(draggedItem, zone);
+        });
+    });
+
+    // --- Touch Events (Mobile - Manual Logic) ---
+    tokens.forEach(token => {
+        token.addEventListener('touchstart', (e) => {
+            if(token.classList.contains('correct')) return; // No mover si ya acertó
+            draggedItem = token;
+            const touch = e.touches[0];
+            const rect = token.getBoundingClientRect();
+            
+            // Calcular offset para que el elemento siga el dedo relativo a donde se tocó
+            touchOffset.x = touch.clientX - rect.left;
+            touchOffset.y = touch.clientY - rect.top;
+            
+            // Preparar estilos para movimiento libre
+            token.style.position = 'fixed';
+            token.style.zIndex = '1000';
+            token.style.width = rect.width + 'px'; // Mantener tamaño
+            moveAt(touch.clientX, touch.clientY);
+        }, { passive: false });
+
+        token.addEventListener('touchmove', (e) => {
+            if (!draggedItem) return;
+            e.preventDefault(); // Evitar scroll
+            const touch = e.touches[0];
+            moveAt(touch.clientX, touch.clientY);
+        }, { passive: false });
+
+        token.addEventListener('touchend', (e) => {
+            if (!draggedItem) return;
+            
+            // Detectar si se soltó sobre una zona
+            const touch = e.changedTouches[0];
+            // Ocultar temporalmente para ver qué hay debajo
+            draggedItem.style.display = 'none';
+            let elemBelow = document.elementFromPoint(touch.clientX, touch.clientY);
+            draggedItem.style.display = 'flex'; // Restaurar display
+
+            if (!elemBelow) return resetToken(draggedItem);
+
+            let zone = elemBelow.closest('.zone');
+            if (zone) {
+                validateDrop(draggedItem, zone);
+            } else {
+                resetToken(draggedItem);
+            }
+            draggedItem = null;
+        });
+    });
+
+    function moveAt(pageX, pageY) {
+        if(draggedItem) {
+            draggedItem.style.left = pageX - touchOffset.x + 'px';
+            draggedItem.style.top = pageY - touchOffset.y + 'px';
+        }
+    }
+
+    function resetToken(token) {
+        token.style.position = 'static';
+        token.style.zIndex = '20';
+        token.style.width = 'auto';
+        token.classList.add('wrong'); // Feedback visual
+        setTimeout(() => token.classList.remove('wrong'), 500);
+    }
+
+    function validateDrop(token, zone) {
+        const tokenType = token.getAttribute('data-target');
+        const feedbackMsg = token.getAttribute('data-feedback');
+        const zoneType = zone.getAttribute('data-type');
+
+        // Resetear estilos fijos (Mobile fix)
+        token.style.position = 'static';
+        token.style.width = 'auto';
+        token.style.zIndex = 'auto';
+
+        if (tokenType === zoneType) {
+            // Correcto
+            zone.querySelector('.zone-content').appendChild(token);
+            token.classList.add('correct');
+            token.setAttribute('draggable', 'false'); // Bloquear
+            feedback.innerHTML = '<span style="color:var(--success)">' + feedbackMsg + '</span>';
+        } else {
+            // Incorrecto
+            document.getElementById('tokensZone').appendChild(token); // Devolver al inicio
+            token.classList.add('wrong');
+            feedback.innerHTML = '<span style="color:var(--error)">Incorrecto, intenta de nuevo.</span>';
+            setTimeout(() => { 
+                token.classList.remove('wrong'); 
+                feedback.innerHTML = '';
+            }, 1500);
+        }
+    }
+
+</script>
+
+</body>
+</html>
